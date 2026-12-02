@@ -299,13 +299,16 @@
     const conImpuesto = Object.values(p.categorias).every((c) => c.impuesto);
     // SIPA, obra social y total de la cuota: mismas columnas que la tabla de ARCA, proyectadas con el mismo IPC
     const conCuota = conImpuesto && Object.values(p.categorias).every((c) => c.sipa && c.obra_social && c.total);
+    // IIBB y municipal del Monotributo Unificado Córdoba (tabla de Rentas del mismo semestre)
+    const conCba = Object.values(p.categorias).every((c) => c.iibb_cordoba && c.municipal_cordoba);
     const celda = (v, clase = "") => `<td class="amount-cell ${clase}">${money(v.actual)}<span class="mt-proy-next">Proy: ${money(v.proyectado)}</span></td>`;
     const filas = Object.entries(p.categorias).map(([letra, c]) => `<tr>
       <th scope="row">${esc(letra)}</th>
       <td class="amount-cell">${money(c.actual)}<span class="mt-proy-next">Proy: ${money(c.proyectado)}</span></td>
       <td class="amount-cell">${money(c.actual / 12)}<span class="mt-proy-next">Proy: ${money(c.proyectado / 12)}</span></td>${conImpuesto ? ["servicios", "bienes"].map((a) => `
       <td class="amount-cell mt-proy-imp">${money(c.impuesto[a].actual)}<span class="mt-proy-next">Proy: ${money(c.impuesto[a].proyectado)}</span></td>`).join("") : ""}${conCuota ? `
-      ${celda(c.sipa, "mt-proy-imp")}${celda(c.obra_social)}${celda(c.total.servicios, "mt-proy-imp mt-proy-total-col")}${celda(c.total.bienes, "mt-proy-total-col")}` : ""}</tr>`).join("");
+      ${celda(c.sipa, "mt-proy-imp")}${celda(c.obra_social)}${celda(c.total.servicios, "mt-proy-imp mt-proy-total-col")}${celda(c.total.bienes, "mt-proy-total-col")}` : ""}${conCba ? `
+      ${celda(c.iibb_cordoba, "mt-proy-imp mt-proy-cba")}${celda(c.municipal_cordoba, "mt-proy-cba")}` : ""}</tr>`).join("");
     $("mtProyPanel").innerHTML = `
       <header class="mt-proy-head">
         <div><h3>Topes proyectados · actualización de ${esc(mesLargo(p.actualizacion))}</h3>
@@ -314,8 +317,9 @@
       </header>
       <ul class="mt-proy-months" aria-label="IPC mensual del semestre">${meses}</ul>
       <div class="table-wrap mt-proy-wrap"><table class="mt-proy-table">
-        <thead><tr><th scope="col">CAT.</th><th scope="col" class="amount-cell">INGRESOS BRUTOS <span class="mt-sub">(tope anual)</span></th><th scope="col" class="amount-cell">INGRESOS BRUTOS <span class="mt-sub">(tope mensual)</span></th>${conImpuesto ? '<th scope="col" class="amount-cell mt-proy-imp">IMPUESTO INTEGRADO <span class="mt-sub">(mensual · servicios)</span></th><th scope="col" class="amount-cell">IMPUESTO INTEGRADO <span class="mt-sub">(mensual · venta de bienes)</span></th>' : ""}${conCuota ? '<th scope="col" class="amount-cell mt-proy-imp">APORTE SIPA <span class="mt-sub">(jubilatorio)</span></th><th scope="col" class="amount-cell">OBRA SOCIAL</th><th scope="col" class="amount-cell mt-proy-imp mt-proy-total-col">TOTAL <span class="mt-sub">(mensual · servicios)</span></th><th scope="col" class="amount-cell mt-proy-total-col">TOTAL <span class="mt-sub">(mensual · venta de bienes)</span></th>' : ""}</tr></thead>
+        <thead><tr><th scope="col">CAT.</th><th scope="col" class="amount-cell">INGRESOS BRUTOS <span class="mt-sub">(tope anual)</span></th><th scope="col" class="amount-cell">INGRESOS BRUTOS <span class="mt-sub">(tope mensual)</span></th>${conImpuesto ? '<th scope="col" class="amount-cell mt-proy-imp">IMPUESTO INTEGRADO <span class="mt-sub">(mensual · servicios)</span></th><th scope="col" class="amount-cell">IMPUESTO INTEGRADO <span class="mt-sub">(mensual · venta de bienes)</span></th>' : ""}${conCuota ? '<th scope="col" class="amount-cell mt-proy-imp">APORTE SIPA <span class="mt-sub">(jubilatorio)</span></th><th scope="col" class="amount-cell">OBRA SOCIAL</th><th scope="col" class="amount-cell mt-proy-imp mt-proy-total-col">TOTAL <span class="mt-sub">(mensual · servicios)</span></th><th scope="col" class="amount-cell mt-proy-total-col">TOTAL <span class="mt-sub">(mensual · venta de bienes)</span></th>' : ""}${conCba ? '<th scope="col" class="amount-cell mt-proy-imp mt-proy-cba">IIBB CÓRDOBA <span class="mt-sub">(Monotributo Unificado)</span></th><th scope="col" class="amount-cell mt-proy-cba">MUNICIPAL <span class="mt-sub">(municipios adheridos)</span></th>' : ""}</tr></thead>
         <tbody>${filas}</tbody></table></div>
+      ${p.cordoba && p.cordoba.falta ? `<p class="mt-detail-note mt-proy-falta">Falta cargar la tabla de Rentas Córdoba (IIBB y municipal) de esta escala: la última cargada es la de ${esc(p.cordoba.ultima_vigencia)}.</p>` : ""}
       <p class="mt-detail-note">Estimación, no es un dato oficial de ARCA. En la versión real el IPC se lee de INDEC, los meses que faltan se completan con el REM del BCRA y se reemplazan solos cuando INDEC publica el dato.</p>`;
   }
 

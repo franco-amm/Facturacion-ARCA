@@ -104,3 +104,5 @@ table:has(#mtRows) th:not(:first-child), #mtRows > tr > td:not(:first-child) { t
 .mt-sub.mt-congelada { color: #8c2f27; font-weight: 700; }
 
 .mt-proy-total-col { font-weight: 700; }   /* total de la cuota mensual (impuesto + SIPA + obra social) */
+.mt-proy-cba { background: #faf7fd; }   /* Monotributo Unificado Córdoba */
+.mt-proy-falta { color: #8a4a06; }

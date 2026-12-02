@@ -71,6 +71,14 @@
           "actual": 49527.18,
           "proyectado": 55107.57
         }
+      },
+      "iibb_cordoba": {
+        "actual": 12560.0,
+        "proyectado": 13980.0
+      },
+      "municipal_cordoba": {
+        "actual": 8410.0,
+        "proyectado": 9360.0
       }
     },
     "B": {
@@ -103,6 +111,14 @@
           "actual": 56379.08,
           "proyectado": 62731.5
         }
+      },
+      "iibb_cordoba": {
+        "actual": 21900.0,
+        "proyectado": 24370.0
+      },
+      "municipal_cordoba": {
+        "actual": 12910.0,
+        "proyectado": 14360.0
       }
     },
     "C": {
@@ -135,6 +151,14 @@
           "actual": 64530.58,
           "proyectado": 71801.45
         }
+      },
+      "iibb_cordoba": {
+        "actual": 29290.0,
+        "proyectado": 32590.0
+      },
+      "municipal_cordoba": {
+        "actual": 16880.0,
+        "proyectado": 18780.0
       }
     },
     "D": {
@@ -167,6 +191,14 @@
           "actual": 82564.81,
           "proyectado": 91867.66
         }
+      },
+      "iibb_cordoba": {
+        "actual": 43820.0,
+        "proyectado": 48760.0
+      },
+      "municipal_cordoba": {
+        "actual": 19510.0,
+        "proyectado": 21710.0
       }
     },
     "E": {
@@ -199,6 +231,14 @@
           "actual": 108267.51,
           "proyectado": 120466.36
         }
+      },
+      "iibb_cordoba": {
+        "actual": 59340.0,
+        "proyectado": 66030.0
+      },
+      "municipal_cordoba": {
+        "actual": 20840.0,
+        "proyectado": 23190.0
       }
     },
     "F": {
@@ -231,6 +271,14 @@
           "actual": 129930.65,
           "proyectado": 144570.36
         }
+      },
+      "iibb_cordoba": {
+        "actual": 75350.0,
+        "proyectado": 83840.0
+      },
+      "municipal_cordoba": {
+        "actual": 23330.0,
+        "proyectado": 25960.0
       }
     },
     "G": {
@@ -263,6 +311,14 @@
           "actual": 158815.05,
           "proyectado": 176709.26
         }
+      },
+      "iibb_cordoba": {
+        "actual": 91150.0,
+        "proyectado": 101420.0
+      },
+      "municipal_cordoba": {
+        "actual": 25270.0,
+        "proyectado": 28120.0
       }
     },
     "H": {
@@ -295,6 +351,14 @@
           "actual": 317895.01,
           "proyectado": 353713.28
         }
+      },
+      "iibb_cordoba": {
+        "actual": 143170.0,
+        "proyectado": 159300.0
+      },
+      "municipal_cordoba": {
+        "actual": 32380.0,
+        "proyectado": 36030.0
       }
     },
     "I": {
@@ -327,6 +391,14 @@
           "actual": 474992.78,
           "proyectado": 528511.77
         }
+      },
+      "iibb_cordoba": {
+        "actual": 171960.0,
+        "proyectado": 191340.0
+      },
+      "municipal_cordoba": {
+        "actual": 40680.0,
+        "proyectado": 45260.0
       }
     },
     "J": {
@@ -359,6 +431,14 @@
           "actual": 580793.69,
           "proyectado": 646233.62
         }
+      },
+      "iibb_cordoba": {
+        "actual": 202500.0,
+        "proyectado": 225320.0
+      },
+      "municipal_cordoba": {
+        "actual": 48090.0,
+        "proyectado": 53510.0
       }
     },
     "K": {
@@ -391,8 +471,20 @@
           "actual": 702103.24,
           "proyectado": 781211.52
         }
+      },
+      "iibb_cordoba": {
+        "actual": 230270.0,
+        "proyectado": 256220.0
+      },
+      "municipal_cordoba": {
+        "actual": 55420.0,
+        "proyectado": 61660.0
       }
     }
   },
-  "origen_ipc": "INDEC (datos.gob.ar)"
+  "origen_ipc": "INDEC (datos.gob.ar)",
+  "cordoba": {
+    "vigencia": "2026-08-01",
+    "fuente": "https://www.rentascordoba.gob.ar/cms/wp-content/uploads/2026/07/tabla_de_valores_muc_082026.jpg"
+  }
 }
