@@ -301,6 +301,27 @@ def _cuota_demo(proy: dict[str, Any], cuit: str, categoria: Optional[str], proye
             "avisos": []}
 
 
+def _mensaje_demo(proy: dict[str, Any], cuit: str, categoria: Optional[str], proyectada: Optional[str],
+                  actividad: Optional[str], cuota_proy: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """El mensaje para el cliente (ganás margen / pagás), como en la app: categorías comparadas ya proyectadas."""
+    cats = proy["categorias"]
+    destino = proyectada or categoria
+    if not cuota_proy or categoria not in cats or destino not in cats:
+        return None
+    if destino == categoria:
+        tipo, tope_ref, cuota_ref = "mantiene", cats[categoria]["actual"], cuota_proy["total"]["hoy"]
+    else:
+        tipo = "sube" if _ORDEN.index(destino) > _ORDEN.index(categoria) else "baja"
+        ref = _cuota_demo(proy, cuit, categoria, categoria, actividad)
+        tope_ref, cuota_ref = cats[categoria]["proyectado"], ref["total"]["proyectado"]
+    tope = cats[destino]["proyectado"]
+    fact, costo = round(tope - tope_ref, 2), round(cuota_proy["total"]["proyectado"] - cuota_ref, 2)
+    return {"tipo": tipo, "categoria": destino, "categoria_actual": categoria,
+            "facturacion": {"mensual": round(fact / 12, 2), "anual": fact},
+            "cuota": {"mensual": costo, "anual": round(costo * 12, 2)},
+            "limite_mensual": round(tope / 12, 2), "actualizacion": proy.get("actualizacion")}
+
+
 @app.get("/api/demo/resumen/clientes/{cuit}")
 def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
     mono, ccma, proy = _resumen_base()
@@ -322,6 +343,7 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
         "es_actual": letra == cat, "es_proyectada": letra == fila["categoria_proyectada"],
     } for letra in _ORDEN[: _ORDEN.index(maxima) + 1] if letra in proy["categorias"]]
     saldos = sorted(ccma[cuit]["saldos"], key=lambda s: s["periodo"], reverse=True)[:12] if cuit in ccma else []
+    cuota_proy = _cuota_demo(proy, cuit, cat, fila["categoria_proyectada"], fila["actividad"])
     return {
         "cliente": {k: fila[k] for k in ("cuit", "nombre", "actividad", "categoria")},
         "ficha": _ficha_demo(c),
@@ -339,7 +361,8 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
             "tope_anual": fila["tope"], "tope_anual_proyectado": tope_proy,
             "ipc": {"variacion_pct": proy["variacion_pct"], "estimativo": proy["estimativo"], "actualizacion": proy["actualizacion"]},
             "impuesto_integrado_proyectado": _impuesto_demo(proy, fila["categoria_proyectada"] or cat, fila["actividad"], cat),
-            "cuota_proyectada": _cuota_demo(proy, cuit, cat, fila["categoria_proyectada"], fila["actividad"]),
+            "cuota_proyectada": cuota_proy,
+            "mensaje": _mensaje_demo(proy, cuit, cat, fila["categoria_proyectada"], fila["actividad"], cuota_proy),
             "categorias": categorias,
         },
     }

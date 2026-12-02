@@ -482,6 +482,42 @@
       return `<div class="rs-cuota" tabindex="0"><dt>Total Impuesto · proyectado <span class="rs-cuota-info">ⓘ</span>${cuo.avisos.length ? ' <span class="rs-cuota-aviso">⚠</span>' : ""} <span class="mt-sub">(cat. ${esc(cuo.categoria)} · mensual)</span></dt><dd>${money(t.proyectado)}${aumento}</dd>${tip}</div>`;
     })();
     const lineaImp = `<div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>`;   // sin desglose (sin escala proyectada)
+    // Mensaje para el cliente: cuánto más puede facturar y cuánto más paga (las dos categorías ya proyectadas).
+    const bloqueMensaje = (() => {
+      const m = r.mensaje;
+      if (!m) return "";
+      const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const mesAct = m.actualizacion ? MESES[Number(String(m.actualizacion).slice(5, 7)) - 1] : "";
+      const signo = (v) => `${v < 0 ? "–" : "+"} ${money(Math.abs(v))}`;
+      const ICONO_M = {
+        sube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+        baja: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
+        moneda: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 11h6"/></svg>',
+      };
+      const lado = (cls, icono, titulo, valor, l1, l2) =>
+        `<div class="rs-bal-lado ${cls}"><span class="rs-bal-tit">${icono}${titulo}</span><strong>${valor}</strong><span>${l1}</span><span>${l2}</span></div>`;
+      const fact = m.facturacion, cuo = m.cuota;
+      let izq, der, frase;
+      if (m.tipo === "baja") {
+        izq = lado("rs-bal-bueno", ICONO_M.baja, "Ahorrás", signo(cuo.mensual), "por mes de cuota", `${signo(cuo.anual)} al año`);
+        der = lado("", ICONO_M.baja, "Tu límite baja", signo(fact.mensual), "por mes de facturación", `${signo(fact.anual)} al año`);
+        frase = `Con la categoría <strong>${esc(m.categoria)}</strong> tu cuota baja <strong>${money(Math.abs(cuo.mensual))} por mes</strong>. Tu nuevo límite es de ${money(m.limite_mensual)} por mes.`;
+      } else {
+        izq = lado("rs-bal-bueno", ICONO_M.sube, "Ganás margen", signo(fact.mensual), "por mes de facturación", `${signo(fact.anual)} al año`);
+        der = lado("", ICONO_M.moneda, "Pagás", signo(cuo.mensual), "por mes de cuota", `${signo(cuo.anual)} al año`);
+        frase = m.tipo === "mantiene"
+          ? `Mantenés la categoría <strong>${esc(m.categoria)}</strong>. Con la actualización${mesAct ? ` de ${mesAct}` : ""} podrás facturar <strong>${signo(fact.mensual)} por mes</strong> por un costo incremental de <strong>${signo(cuo.mensual)}</strong>.`
+          : `Con la nueva categoría podrás facturar <strong>${signo(fact.mensual)} por mes</strong> por un costo incremental de <strong>${signo(cuo.mensual)}</strong>.`;
+      }
+      // En el PDF no hay globo: el desglose de la cuota va escrito debajo del mensaje.
+      const cp = r.cuota_proyectada;
+      const desglose = !cp ? "" : `<div class="rs-bal-desglose rs-solo-impresion"><strong>Cuota mensual · cat. ${esc(cp.categoria)} (${cp.actividad === "bienes" ? "venta de bienes" : "servicios"})</strong>
+        <div class="rs-bal-grid"><span></span><span>Hoy (cat. ${esc(cp.categoria_actual)})</span><span>Proyectado</span>
+        ${cp.componentes.filter((x) => x.paga).map((x) => `<span>${esc(x.nombre)}${x.supuesto ? " *" : ""}</span><span>${x.hoy != null ? money(x.hoy) : "—"}</span><span>${x.proyectado != null ? money(x.proyectado) : "sin tabla"}</span>`).join("")}
+        <b>Total</b><b>${money(cp.total.hoy)}</b><b>${money(cp.total.proyectado)}</b></div>
+        ${cp.componentes.some((x) => x.paga && x.supuesto) ? '<span class="rs-bal-nota">* supuesto: sin dato de CCMA</span>' : ""}</div>`;
+      return `<div class="rs-balanza">${izq}${der}</div><p class="rs-bal-frase">${frase}</p>${desglose}`;
+    })();
     const ipc = r.ipc ? `IPC ${r.ipc.variacion_pct.toLocaleString("es-AR")}%${r.ipc.estimativo ? " est." : ""}` : "";
     const saldos = deuda.saldos.length
       ? `<table class="rs-mini"><thead><tr><th>Período</th><th class="amount-cell">ARCA</th><th class="amount-cell">Ingresos Brutos</th><th class="amount-cell">Municipalidad</th><th class="amount-cell rs-total">Saldo acumulado</th><th>Estado</th></tr></thead><tbody>${deuda.saldos.map((s) => `<tr><td>${esc(String(s.periodo).slice(5, 7))}/${esc(String(s.periodo).slice(0, 4))}</td>${["saldo_arca", "saldo_iibb", "saldo_municipal"].map((k) => `<td class="amount-cell">${money(s[k])}</td>`).join("")}<td class="amount-cell rs-total"><strong>${money(s.saldo_acumulado)}</strong></td><td>${esc(s.estado === "a_vencer" ? "a vencer" : s.estado)}</td></tr>`).join("")}</tbody></table><p class="rs-nota">Ingresos Brutos y Municipalidad según ARCA (Monotributo Unificado).</p>` : "";
@@ -545,6 +581,7 @@
           <article class="rs-panel">
             <h4>Categoría proyectada</h4>
             <div class="rs-proy"><strong>${esc(r.categoria_proyectada || "—")}</strong><span class="${r.sube_categoria ? "rs-aviso" : r.categoria_proyectada == null ? "rs-apagado" : ""}">${esc(mantiene)}</span></div>
+            ${bloqueMensaje}
             <div class="rs-caja">
               <div class="rs-kv"><span>Tu promedio mensual de ventas · actual</span><strong>${money(r.promedio_mensual)}</strong></div>
               <div class="rs-kv"><span>Tu límite promedio mensual · actual</span><strong>${money(r.limite_actual)}</strong></div>

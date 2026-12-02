@@ -236,3 +236,16 @@
 .rs-cuota-tip-nota { display: block; margin-top: 6px; color: #d4dcd7; } .rs-cuota-tip-aviso { color: #ffcf7a; }
 .rs-cuota-info { color: #8a9a90; font-size: 11px; } .rs-cuota-aviso { color: #b26a00; }
 @media print { .rs-cuota-info, .rs-cuota-tip { display: none !important; } }
+/* Mensaje para el cliente de la categoría proyectada: «Ganás margen / Pagás» */
+.rs-balanza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.rs-bal-lado { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 14px; background: #fff; color: var(--muted); font-size: 12px; }
+.rs-bal-lado strong { color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs-bal-tit { display: flex; align-items: center; gap: 6px; font-weight: 600; } .rs-bal-tit svg { flex: none; color: #8a5a00; }
+.rs-bal-bueno { background: var(--forest); color: #cfe3d8; } .rs-bal-bueno strong, .rs-bal-bueno .rs-bal-tit { color: #fff; } .rs-bal-bueno .rs-bal-tit svg { color: var(--accent, #c4ef67); }
+.rs-bal-frase { margin: 8px 2px 0; color: #4d5d54; font-size: 12.5px; line-height: 1.45; }
+.rs-bal-desglose { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; }
+.rs-bal-grid { display: grid; grid-template-columns: 1fr auto auto; column-gap: 12px; row-gap: 2px; margin-top: 5px; color: #4d5d54; font-variant-numeric: tabular-nums; }
+.rs-bal-grid span:nth-child(3n+2), .rs-bal-grid span:nth-child(3n), .rs-bal-grid b:nth-last-child(-n+2) { text-align: right; white-space: nowrap; }
+.rs-bal-grid b { padding-top: 3px; border-top: 1px solid var(--line); color: var(--ink); }
+.rs-bal-nota { display: block; margin-top: 4px; color: var(--muted); }
+@media print { .rs-balanza, .rs-bal-lado { -webkit-print-color-adjust: exact; print-color-adjust: exact; } body.rs-imprimir .rs-bal-desglose.rs-solo-impresion { margin: 10px 0 0; color: #4d5d54; font-size: 11px; } }
