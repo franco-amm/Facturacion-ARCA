@@ -173,6 +173,17 @@
 .rs-imp-dif { display: block; margin-top: 2px; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 400; }
 .rs-imp-dif.sube { color: #8a5a00; }
 
+/* ---- Ficha del cliente en la cabecera del detalle (chips) ---- */
+.rs-cab-al { font-size: 12px; }
+.rs-ficha { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rs-cab > div:first-child { flex: 1 1 420px; min-width: 0; }   /* los chips bajan de línea; el estado queda a la derecha */
+.rs-cab > .rs-cab-estado { flex: none; }
+.rs-fchip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: #33443a; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.rs-fchip svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+.rs-fchip.paga { border-color: #c7e5d8; background: #e6f4ef; color: #0b5e4d; }
+.rs-fchip.exento { background: #eef1ee; color: #5f6d64; }
+.rs-ficha-vacia { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
 /* ---- Exportar el detalle a PDF (impresión del navegador) ---- */
 .rs-volver { gap: 8px; }
 .rs-caja + .rs-lista { margin-top: 10px; }
@@ -192,10 +203,10 @@
   body.rs-imprimir :is(.app-shell, .demo-shell) { display: block; min-height: 0; }
   /* 2 mm libres a la derecha: Safari estira los recuadros hasta el borde del área imprimible y le recortaba el borde derecho. */
   body.rs-imprimir #resumen { display: block; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 2mm 0 0 !important; }
-  /* Ajuste al ancho de A4: el detalle se arma a ~950 px y se reduce al 72 %, así los paneles quedan
+  /* Ajuste al ancho de A4: el detalle se arma a ~977 px y se reduce al 70 %, así los paneles quedan
      lado a lado como en pantalla y nada se sale por la derecha. */
-  /* Ancho fijo: 950 px × 0,72 ≈ 684 px, por debajo de los ~703 px útiles de A4 (Safari, con width:auto, se pasaba del borde). */
-  body.rs-imprimir #rsDetalle { zoom: .72; width: 950px; max-width: none; margin: 0; padding: 1px; border: 0; box-shadow: none; }
+  /* Ancho fijo: 977 px × 0,70 ≈ 684 px, por debajo de los ~703 px útiles de A4 (Safari, con width:auto, se pasaba del borde). */
+  body.rs-imprimir #rsDetalle { zoom: .70; width: 977px; max-width: none; margin: 0; padding: 1px; border: 0; box-shadow: none; }
   body.rs-imprimir .rs-solo-impresion { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; }
   body.rs-imprimir .rs-cab, body.rs-imprimir .rs-tarjeta, body.rs-imprimir .rs-panel, body.rs-imprimir .rs-mini tr { break-inside: avoid; page-break-inside: avoid; }
   /* Cada sección va entera: si no entra en lo que queda de la página, pasa completa a la siguiente. */

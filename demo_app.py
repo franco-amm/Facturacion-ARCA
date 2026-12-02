@@ -226,6 +226,30 @@ def _impuesto_demo(proy: dict[str, Any], categoria: Optional[str], actividad: Op
     return {"categoria": categoria, "actividad": actividad, **impuesto[actividad], "hoy": hoy.get("actual")}
 
 
+# Ficha del cliente de la demo (padrón ficticio): localidad y si paga IIBB y municipal (Monotributo Unificado Córdoba).
+_FICHA_DEMO = {
+    "20000000011": ("CORDOBA", "AC", "AC", "202502"),
+    "20000000029": ("VILLA CARLOS PAZ", "AC", "AC", "202408"),
+    "27000000035": ("CORDOBA", "EX", "EX", "202502"),
+    "20000000043": ("RIO CUARTO", "AC", "AC", "202308"),
+    "23000000058": ("COSQUIN", "AC", None, "202602"),
+}
+
+
+def _ficha_demo(c: dict[str, Any]) -> Optional[dict[str, Any]]:
+    datos = _FICHA_DEMO.get(c["cuit"])
+    if not datos:
+        return None
+    localidad, iibb, municipal, desde = datos
+    componente = lambda estado, alta: {"estado": estado, "estado_texto": {"AC": "activo", "EX": "exento"}[estado],
+                                        "periodo": alta} if estado else None  # noqa: E731
+    return {"padron_consultado_el": "2026-12-01T09:00:00+00:00", "padron": {
+        "tipo_persona": "FISICA", "localidad": localidad, "provincia": "CORDOBA", "regimen": "monotributista",
+        "categoria": c.get("categoria_padron"), "categoria_desde": desde, "categoria_texto": c.get("categoria_texto", ""),
+        "iibb_cordoba": componente(iibb, "201905"), "municipal_cordoba": componente(municipal, "202103"),
+    }}
+
+
 @app.get("/api/demo/resumen/clientes/{cuit}")
 def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
     mono, ccma, proy = _resumen_base()
@@ -249,6 +273,7 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
     saldos = sorted(ccma[cuit]["saldos"], key=lambda s: s["periodo"], reverse=True)[:12] if cuit in ccma else []
     return {
         "cliente": {k: fila[k] for k in ("cuit", "nombre", "actividad", "categoria")},
+        "ficha": _ficha_demo(c),
         "estado": {k: fila[k] for k in ("estado", "motivo", "sincronizado_el", "desactualizado", "sincronizacion_error", "acceso")},
         "periodo": mono["periodo"],
         "utilizacion": {k: fila[k] for k in ("facturacion_periodo", "origen_facturacion", "tope", "uso", "uso_nivel", "margen")},

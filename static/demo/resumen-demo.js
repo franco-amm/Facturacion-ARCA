@@ -404,6 +404,39 @@
   const etiquetaAl = (e, texto, fecha) =>
     e.acceso && e.acceso.nivel === "accion" && fecha ? `<span class="rs-al">${texto} ${esc(fmtFecha(fecha))}</span>` : "";
 
+  // ---- Ficha del cliente (padrón completo) en la cabecera: chips --------------
+  const ICONO = {
+    lugar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+    paga: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+    exento: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',
+  };
+  const REGIMEN = { monotributista: "Monotributista", regimen_general: "Régimen General", sin_impuestos_nacionales: "Sin impuestos nacionales" };
+  // «COSQUIN» → «Cosquin» (el padrón manda todo en mayúsculas y sin tildes)
+  const titulo = (t) => String(t || "").toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const mesAnio = (p) => (p && p.length >= 6 ? `${p.slice(4, 6)}/${p.slice(0, 4)}` : "");
+
+  function chipComponente(nombre, comp) {
+    if (!comp) return "";
+    const tono = comp.estado === "AC" ? "paga" : comp.estado === "EX" ? "exento" : "";
+    const texto = comp.estado === "AC" ? "paga" : comp.estado_texto || comp.estado;
+    const alta = mesAnio(comp.periodo);
+    return `<span class="rs-fchip ${tono}" title="${esc(`${nombre}: ${comp.estado_texto || comp.estado}${alta ? ` desde ${alta}` : ""} (padrón de ARCA)`)}">${ICONO[tono] || ""}${esc(nombre)} · ${esc(texto)}</span>`;
+  }
+
+  function fichaCabecera(f) {
+    if (!f || !f.padron) return '<p class="rs-ficha-vacia">Sin ficha del padrón todavía: se completa con la próxima consulta («Actualizar padrón» en Monotributo).</p>';
+    const p = f.padron;
+    const lugar = [titulo(p.localidad), titulo(p.provincia)].filter(Boolean).join(", ");
+    const chips = [
+      lugar ? `<span class="rs-fchip" title="Domicilio fiscal">${ICONO.lugar}${esc(lugar)}</span>` : "",
+      p.regimen ? `<span class="rs-fchip">${esc(REGIMEN[p.regimen] || p.regimen)}</span>` : "",
+      p.categoria && p.categoria_desde ? `<span class="rs-fchip">Categoría ${esc(p.categoria)} desde ${esc(mesAnio(p.categoria_desde))}</span>` : "",
+      chipComponente("IIBB Córdoba", p.iibb_cordoba),
+      chipComponente("Municipal", p.municipal_cordoba),
+    ].join("");
+    return `<div class="rs-ficha">${chips}</div>`;
+  }
+
   function renderDetalle(d) {
     const c = d.cliente, u = d.utilizacion, e = d.estado, r = d.recategorizacion, deuda = d.deuda;
     const [estadoTxt, tono] = ESTADOS[e.estado] || [e.estado, "muted"];
@@ -431,7 +464,7 @@
       <div class="rs-volver"><button class="button button-secondary" type="button" data-exportar>Exportar PDF</button><button class="button button-quiet" type="button" data-volver>← Volver al listado</button></div>
       <p class="rs-solo-impresion">Fiscaldesk · Resumen por CUIT · generado el ${esc(new Date().toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }))}</p>
       <header class="rs-cab">
-        <div><h2 data-persona="${esc(c.cuit)}">${esc(c.nombre || fmtCuit(c.cuit))}</h2><p>${esc(fmtCuit(c.cuit))}${c.actividad ? ` · ${esc(c.actividad)}` : ""}</p></div>
+        <div><h2 data-persona="${esc(c.cuit)}">${esc(c.nombre || fmtCuit(c.cuit))}</h2><p>${esc(fmtCuit(c.cuit))}${c.actividad ? ` · ${esc(c.actividad)}` : ""}${d.ficha && d.ficha.padron_consultado_el ? ` · <span class="rs-cab-al">padrón al ${esc(fmtFecha(d.ficha.padron_consultado_el))}</span>` : ""}</p>${fichaCabecera(d.ficha)}</div>
         <div class="rs-cab-estado">
           ${c.categoria ? `<span class="rs-cab-letra">${esc(c.categoria)}</span>` : ""}
           <div>
