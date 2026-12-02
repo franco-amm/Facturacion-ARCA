@@ -203,6 +203,8 @@
   /* Dos hojas fijas: 1) cliente, tarjetas, ventas y compras; 2) recategorización y deuda. */
   body.rs-imprimir .rs-seccion-proy { break-before: page; page-break-before: always; }
   body.rs-imprimir .rs-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Al 72 % la línea de 1 px queda en ~0,7 px y casi no se ve (sobre todo el borde derecho): más gruesa y algo más oscura. */
+  body.rs-imprimir :is(.rs-cab, .rs-tarjeta, .rs-seccion, .rs-panel) { border: 1.5px solid #c3ccc6; }
   body.rs-imprimir .rs-fila { flex-wrap: nowrap; }
   body.rs-imprimir .rs-fila > .rs-panel:not(.rs-panel-grande) { flex: 0 0 370px; }
   body.rs-imprimir .rs-kv { flex-wrap: nowrap; } body.rs-imprimir .rs-kv strong { white-space: nowrap; }
