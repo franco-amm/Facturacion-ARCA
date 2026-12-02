@@ -193,7 +193,8 @@
   body.rs-imprimir #resumen { display: block; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 !important; }
   /* Ajuste al ancho de A4: el detalle se arma a ~950 px y se reduce al 72 %, así los paneles quedan
      lado a lado como en pantalla y nada se sale por la derecha. */
-  body.rs-imprimir #rsDetalle { zoom: .72; width: auto; margin: 0; padding: 1px; border: 0; box-shadow: none; }
+  /* Ancho fijo: 950 px × 0,72 ≈ 684 px, por debajo de los ~703 px útiles de A4 (Safari, con width:auto, se pasaba del borde). */
+  body.rs-imprimir #rsDetalle { zoom: .72; width: 950px; max-width: none; margin: 0; padding: 1px; border: 0; box-shadow: none; }
   body.rs-imprimir .rs-solo-impresion { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; }
   body.rs-imprimir .rs-cab, body.rs-imprimir .rs-tarjeta, body.rs-imprimir .rs-panel, body.rs-imprimir .rs-mini tr { break-inside: avoid; page-break-inside: avoid; }
   /* Cada sección va entera: si no entra en lo que queda de la página, pasa completa a la siguiente. */
