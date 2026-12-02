@@ -464,19 +464,22 @@
       const pagos = cuo.componentes.filter((x) => x.paga);
       const noPaga = cuo.componentes.filter((x) => !x.paga).map((x) => x.nombre);
       const t = cuo.total;
-      const tip = [
-        `Cuota mensual · categoría ${cuo.categoria} (${cuo.actividad === "bienes" ? "venta de bienes" : "servicios"})`,
-        ...pagos.map((x) => `${x.nombre}${x.supuesto ? " *" : ""}: ${x.hoy != null ? money(x.hoy) : "—"} → ${x.proyectado != null ? money(x.proyectado) : "sin tabla"}`),
-        `Total: ${money(t.hoy)} hoy (cat. ${cuo.categoria_actual}) → ${money(t.proyectado)} proyectado`,
-        noPaga.length ? `No paga: ${noPaga.join(", ")}` : "",
-        cuo.fuente === "ccma" ? `Componentes según CCMA${cuo.periodo_ccma ? ` (${cuo.periodo_ccma.slice(5, 7)}/${cuo.periodo_ccma.slice(0, 4)})` : ""}` : "",
+      // Tooltip propio (el «title» nativo no aparece en Safari ni en pantallas táctiles).
+      const fila = (n, h, p, cls = "") => `<span class="${cls}">${n}</span><span class="${cls}">${h}</span><span class="${cls}">${p}</span>`;
+      const notas = [
+        noPaga.length ? `No paga: ${esc(noPaga.join(", "))}` : "",
+        cuo.fuente === "ccma" ? `Componentes según CCMA${cuo.periodo_ccma ? ` (${esc(cuo.periodo_ccma.slice(5, 7))}/${esc(cuo.periodo_ccma.slice(0, 4))})` : ""}` : "",
         pagos.some((x) => x.supuesto) ? "* supuesto: sin dato de CCMA" : "",
-        ...cuo.avisos.map((a) => `⚠ ${a}`),
-      ].filter(Boolean).map(esc).join("&#10;");
+        ...cuo.avisos.map((a) => `<span class="rs-cuota-tip-aviso">⚠ ${esc(a)}</span>`),
+      ].filter(Boolean).map((n) => `<span class="rs-cuota-tip-nota">${n}</span>`).join("");
+      const tip = `<span class="rs-cuota-tip" role="tooltip"><strong>Cuota mensual · cat. ${esc(cuo.categoria)} (${cuo.actividad === "bienes" ? "venta de bienes" : "servicios"})</strong>
+        <span class="rs-cuota-tip-grid">${fila("", `Hoy (cat. ${esc(cuo.categoria_actual)})`, "Proyectado", "rs-cuota-tip-cab")}
+        ${pagos.map((x) => fila(esc(x.nombre) + (x.supuesto ? " *" : ""), x.hoy != null ? money(x.hoy) : "—", x.proyectado != null ? money(x.proyectado) : "sin tabla")).join("")}
+        ${fila("Total", money(t.hoy), money(t.proyectado), "rs-cuota-tip-total")}</span>${notas}</span>`;
       const dif = t.hoy ? t.diferencia : null;
       const aumento = dif == null ? ""
         : `<span class="rs-imp-dif ${dif > 0 ? "sube" : ""}">${dif >= 0 ? "+" : "−"} ${money(Math.abs(dif))} (${dif >= 0 ? "+" : "−"}${NUM(Math.abs(t.variacion_pct), 1)}%) vs. hoy</span>`;
-      return `<div class="rs-cuota" title="${tip}"><dt>Total Impuesto · proyectado <span class="rs-cuota-info">ⓘ</span>${cuo.avisos.length ? ' <span class="rs-cuota-aviso">⚠</span>' : ""} <span class="mt-sub">(cat. ${esc(cuo.categoria)} · mensual)</span></dt><dd>${money(t.proyectado)}${aumento}</dd></div>`;
+      return `<div class="rs-cuota" tabindex="0"><dt>Total Impuesto · proyectado <span class="rs-cuota-info">ⓘ</span>${cuo.avisos.length ? ' <span class="rs-cuota-aviso">⚠</span>' : ""} <span class="mt-sub">(cat. ${esc(cuo.categoria)} · mensual)</span></dt><dd>${money(t.proyectado)}${aumento}</dd>${tip}</div>`;
     })();
     const lineaImp = `<div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>`;   // sin desglose (sin escala proyectada)
     const ipc = r.ipc ? `IPC ${r.ipc.variacion_pct.toLocaleString("es-AR")}%${r.ipc.estimativo ? " est." : ""}` : "";

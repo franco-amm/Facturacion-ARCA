@@ -223,6 +223,16 @@
   body.rs-imprimir .rs-mini { table-layout: fixed; width: 100%; min-width: 0; }
   body.rs-imprimir .rs-mini th, body.rs-imprimir .rs-mini td { padding: 5px 8px; height: auto; white-space: normal; overflow-wrap: anywhere; }
 }
-.rs-cuota { cursor: help; } .rs-cuota dt { white-space: normal; }
+.rs-lista .rs-cuota { position: relative; cursor: help; outline: none; } .rs-cuota dt { white-space: normal; }
+.rs-cuota-tip { position: absolute; right: 0; bottom: calc(100% - 4px); z-index: 30; display: none; width: 360px; padding: 10px 12px;
+  border-radius: 6px; background: #1f2a24; color: #fff; font: 400 11.5px/1.4 system-ui, sans-serif; text-align: left;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .28); pointer-events: none; }
+.rs-cuota:hover .rs-cuota-tip, .rs-cuota:focus .rs-cuota-tip { display: block; }
+.rs-cuota-tip > strong { display: block; margin-bottom: 6px; font-weight: 600; }
+.rs-cuota-tip-grid { display: grid; grid-template-columns: 1fr auto auto; column-gap: 12px; row-gap: 3px; }
+.rs-cuota-tip-grid span:nth-child(3n+2), .rs-cuota-tip-grid span:nth-child(3n) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rs-cuota-tip-cab { color: #b9c4bd; font-size: 10.5px; }
+.rs-cuota-tip-total { margin-top: 3px; padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, .3); font-weight: 700; }
+.rs-cuota-tip-nota { display: block; margin-top: 6px; color: #d4dcd7; } .rs-cuota-tip-aviso { color: #ffcf7a; }
 .rs-cuota-info { color: #8a9a90; font-size: 11px; } .rs-cuota-aviso { color: #b26a00; }
-@media print { .rs-cuota-info { display: none; } }
+@media print { .rs-cuota-info, .rs-cuota-tip { display: none !important; } }
