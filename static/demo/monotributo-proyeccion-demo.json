@@ -53,6 +53,24 @@
           "actual": 5585.77,
           "proyectado": 6215.14
         }
+      },
+      "sipa": {
+        "actual": 18246.86,
+        "proyectado": 20302.79
+      },
+      "obra_social": {
+        "actual": 25694.55,
+        "proyectado": 28589.64
+      },
+      "total": {
+        "servicios": {
+          "actual": 49527.18,
+          "proyectado": 55107.57
+        },
+        "bienes": {
+          "actual": 49527.18,
+          "proyectado": 55107.57
+        }
       }
     },
     "B": {
@@ -66,6 +84,24 @@
         "bienes": {
           "actual": 10612.98,
           "proyectado": 11808.78
+        }
+      },
+      "sipa": {
+        "actual": 20071.55,
+        "proyectado": 22333.08
+      },
+      "obra_social": {
+        "actual": 25694.55,
+        "proyectado": 28589.64
+      },
+      "total": {
+        "servicios": {
+          "actual": 56379.08,
+          "proyectado": 62731.5
+        },
+        "bienes": {
+          "actual": 56379.08,
+          "proyectado": 62731.5
         }
       }
     },
@@ -81,6 +117,24 @@
           "actual": 16757.32,
           "proyectado": 18645.42
         }
+      },
+      "sipa": {
+        "actual": 22078.71,
+        "proyectado": 24566.39
+      },
+      "obra_social": {
+        "actual": 25694.55,
+        "proyectado": 28589.64
+      },
+      "total": {
+        "servicios": {
+          "actual": 66020.12,
+          "proyectado": 73458.82
+        },
+        "bienes": {
+          "actual": 64530.58,
+          "proyectado": 71801.45
+        }
       }
     },
     "D": {
@@ -94,6 +148,24 @@
         "bienes": {
           "actual": 27742.67,
           "proyectado": 30868.53
+        }
+      },
+      "sipa": {
+        "actual": 24286.58,
+        "proyectado": 27023.03
+      },
+      "obra_social": {
+        "actual": 30535.56,
+        "proyectado": 33976.1
+      },
+      "total": {
+        "servicios": {
+          "actual": 84612.93,
+          "proyectado": 94146.55
+        },
+        "bienes": {
+          "actual": 82564.81,
+          "proyectado": 91867.66
         }
       }
     },
@@ -109,6 +181,24 @@
           "actual": 44313.79,
           "proyectado": 49306.77
         }
+      },
+      "sipa": {
+        "actual": 26715.24,
+        "proyectado": 29725.33
+      },
+      "obra_social": {
+        "actual": 37238.48,
+        "proyectado": 41434.26
+      },
+      "total": {
+        "servicios": {
+          "actual": 119811.45,
+          "proyectado": 133310.99
+        },
+        "bienes": {
+          "actual": 108267.51,
+          "proyectado": 120466.36
+        }
       }
     },
     "F": {
@@ -122,6 +212,24 @@
         "bienes": {
           "actual": 57719.64,
           "proyectado": 64223.1
+        }
+      },
+      "sipa": {
+        "actual": 29386.76,
+        "proyectado": 32697.86
+      },
+      "obra_social": {
+        "actual": 42824.25,
+        "proyectado": 47649.4
+      },
+      "total": {
+        "servicios": {
+          "actual": 150784.21,
+          "proyectado": 167773.56
+        },
+        "bienes": {
+          "actual": 129930.65,
+          "proyectado": 144570.36
         }
       }
     },
@@ -137,6 +245,24 @@
           "actual": 71497.87,
           "proyectado": 79553.77
         }
+      },
+      "sipa": {
+        "actual": 41141.46,
+        "proyectado": 45777.0
+      },
+      "obra_social": {
+        "actual": 46175.72,
+        "proyectado": 51378.49
+      },
+      "total": {
+        "servicios": {
+          "actual": 230312.94,
+          "proyectado": 256263.05
+        },
+        "bienes": {
+          "actual": 158815.05,
+          "proyectado": 176709.26
+        }
       }
     },
     "H": {
@@ -150,6 +276,24 @@
         "bienes": {
           "actual": 204811.64,
           "proyectado": 227888.44
+        }
+      },
+      "sipa": {
+        "actual": 57598.04,
+        "proyectado": 64087.8
+      },
+      "obra_social": {
+        "actual": 55485.33,
+        "proyectado": 61737.04
+      },
+      "total": {
+        "servicios": {
+          "actual": 522706.68,
+          "proyectado": 581601.75
+        },
+        "bienes": {
+          "actual": 317895.01,
+          "proyectado": 353713.28
         }
       }
     },
@@ -165,6 +309,24 @@
           "actual": 325836.71,
           "proyectado": 362549.8
         }
+      },
+      "sipa": {
+        "actual": 80637.26,
+        "proyectado": 89722.92
+      },
+      "obra_social": {
+        "actual": 68518.81,
+        "proyectado": 76239.05
+      },
+      "total": {
+        "servicios": {
+          "actual": 963747.86,
+          "proyectado": 1072336.49
+        },
+        "bienes": {
+          "actual": 474992.78,
+          "proyectado": 528511.77
+        }
       }
     },
     "J": {
@@ -179,6 +341,24 @@
           "actual": 391004.07,
           "proyectado": 435059.78
         }
+      },
+      "sipa": {
+        "actual": 112892.16,
+        "proyectado": 125612.09
+      },
+      "obra_social": {
+        "actual": 76897.46,
+        "proyectado": 85561.75
+      },
+      "total": {
+        "servicios": {
+          "actual": 1167299.76,
+          "proyectado": 1298823.25
+        },
+        "bienes": {
+          "actual": 580793.69,
+          "proyectado": 646233.62
+        }
       }
     },
     "K": {
@@ -192,6 +372,24 @@
         "bienes": {
           "actual": 456171.4,
           "proyectado": 507569.73
+        }
+      },
+      "sipa": {
+        "actual": 158049.02,
+        "proyectado": 175856.92
+      },
+      "obra_social": {
+        "actual": 87882.82,
+        "proyectado": 97784.87
+      },
+      "total": {
+        "servicios": {
+          "actual": 1614446.04,
+          "proyectado": 1796350.97
+        },
+        "bienes": {
+          "actual": 702103.24,
+          "proyectado": 781211.52
         }
       }
     }

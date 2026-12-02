@@ -102,3 +102,5 @@ table:has(#mtRows) th:not(:first-child), #mtRows > tr > td:not(:first-child) { t
 
 /* Sin acceso a ARCA (24/11/2026): la fecha de la última sincronización queda congelada. */
 .mt-sub.mt-congelada { color: #8c2f27; font-weight: 700; }
+
+.mt-proy-total-col { font-weight: 700; }   /* total de la cuota mensual (impuesto + SIPA + obra social) */
