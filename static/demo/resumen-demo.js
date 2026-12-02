@@ -457,6 +457,28 @@
     const difImp = imp && imp.hoy ? imp.proyectado - imp.hoy : null;
     const aumentoImp = difImp == null ? ""
       : `<span class="rs-imp-dif ${difImp > 0 ? "sube" : ""}" title="Hoy paga ${money(imp.hoy)} por mes (categoría ${esc(r.categoria || "")} vigente)">${difImp >= 0 ? "+" : "−"} ${money(Math.abs(difImp))} (${difImp >= 0 ? "+" : "−"}${NUM(Math.abs(difImp / imp.hoy) * 100, 1)}%) vs. hoy</span>`;
+    // Cuota mensual proyectada: total de los componentes que paga (CCMA o padrón) con el desglose en el tooltip.
+    const cuo = r.cuota_proyectada;
+    const lineaCuota = (() => {
+      if (!cuo) return "";
+      const pagos = cuo.componentes.filter((x) => x.paga);
+      const noPaga = cuo.componentes.filter((x) => !x.paga).map((x) => x.nombre);
+      const t = cuo.total;
+      const tip = [
+        `Cuota mensual · categoría ${cuo.categoria} (${cuo.actividad === "bienes" ? "venta de bienes" : "servicios"})`,
+        ...pagos.map((x) => `${x.nombre}${x.supuesto ? " *" : ""}: ${x.hoy != null ? money(x.hoy) : "—"} → ${x.proyectado != null ? money(x.proyectado) : "sin tabla"}`),
+        `Total: ${money(t.hoy)} hoy (cat. ${cuo.categoria_actual}) → ${money(t.proyectado)} proyectado`,
+        noPaga.length ? `No paga: ${noPaga.join(", ")}` : "",
+        cuo.fuente === "ccma" ? `Componentes según CCMA${cuo.periodo_ccma ? ` (${cuo.periodo_ccma.slice(5, 7)}/${cuo.periodo_ccma.slice(0, 4)})` : ""}` : "",
+        pagos.some((x) => x.supuesto) ? "* supuesto: sin dato de CCMA" : "",
+        ...cuo.avisos.map((a) => `⚠ ${a}`),
+      ].filter(Boolean).map(esc).join("&#10;");
+      const dif = t.hoy ? t.diferencia : null;
+      const aumento = dif == null ? ""
+        : `<span class="rs-imp-dif ${dif > 0 ? "sube" : ""}">${dif >= 0 ? "+" : "−"} ${money(Math.abs(dif))} (${dif >= 0 ? "+" : "−"}${NUM(Math.abs(t.variacion_pct), 1)}%) vs. hoy</span>`;
+      return `<div class="rs-cuota" title="${tip}"><dt>Total Impuesto · proyectado <span class="rs-cuota-info">ⓘ</span>${cuo.avisos.length ? ' <span class="rs-cuota-aviso">⚠</span>' : ""} <span class="mt-sub">(cat. ${esc(cuo.categoria)} · mensual)</span></dt><dd>${money(t.proyectado)}${aumento}</dd></div>`;
+    })();
+    const lineaImp = `<div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>`;   // sin desglose (sin escala proyectada)
     const ipc = r.ipc ? `IPC ${r.ipc.variacion_pct.toLocaleString("es-AR")}%${r.ipc.estimativo ? " est." : ""}` : "";
     const saldos = deuda.saldos.length
       ? `<table class="rs-mini"><thead><tr><th>Período</th><th class="amount-cell">ARCA</th><th class="amount-cell">Ingresos Brutos</th><th class="amount-cell">Municipalidad</th><th class="amount-cell rs-total">Saldo acumulado</th><th>Estado</th></tr></thead><tbody>${deuda.saldos.map((s) => `<tr><td>${esc(String(s.periodo).slice(5, 7))}/${esc(String(s.periodo).slice(0, 4))}</td>${["saldo_arca", "saldo_iibb", "saldo_municipal"].map((k) => `<td class="amount-cell">${money(s[k])}</td>`).join("")}<td class="amount-cell rs-total"><strong>${money(s.saldo_acumulado)}</strong></td><td>${esc(s.estado === "a_vencer" ? "a vencer" : s.estado)}</td></tr>`).join("")}</tbody></table><p class="rs-nota">Ingresos Brutos y Municipalidad según ARCA (Monotributo Unificado).</p>` : "";
@@ -529,7 +551,7 @@
               <div><dt>Meses del período</dt><dd>${d.ventas.meses_promedio ?? "—"}</dd></div>
               <div><dt>Límite promedio · proyectado${catProy ? ` <span class="mt-sub">(cat. ${esc(catProy)})</span>` : ""}</dt><dd>${money(r.limite_proyectado)}</dd></div>
               <div><dt>Tope anual · proyectado${catProy ? ` <span class="mt-sub">(cat. ${esc(catProy)})</span>` : ""}</dt><dd>${money(r.tope_anual_proyectado)}</dd></div>
-              <div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>
+              ${lineaCuota || lineaImp}
             </dl>
           </article>
         </div>

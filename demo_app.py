@@ -251,6 +251,56 @@ def _ficha_demo(c: dict[str, Any]) -> Optional[dict[str, Any]]:
     }}
 
 
+# Qué paga cada cliente de la demo según su «CCMA» ficticia: (nacionales, adherentes de obra social).
+# IIBB y municipal salen de la ficha (_FICHA_DEMO). Misma forma que cuota.proyectada de la app.
+_PAGA_DEMO = {"20000000011": (True, 0), "20000000029": (True, 1), "27000000035": (True, 0),
+              "20000000043": (False, 0), "23000000058": (True, 0)}
+_COMPONENTES_DEMO = (("impuesto", "Impuesto integrado", "impuesto"), ("sipa", "Aporte jubilatorio (SIPA)", "sipa"),
+                     ("obra_social", "Obra social", "obra_social"), ("iibb", "IIBB Córdoba", "iibb_cordoba"),
+                     ("municipal", "Contribución municipal", "municipal_cordoba"))
+
+
+def _cuota_demo(proy: dict[str, Any], cuit: str, categoria: Optional[str], proyectada: Optional[str],
+                actividad: Optional[str]) -> Optional[dict[str, Any]]:
+    cats = proy["categorias"]
+    destino = proyectada or categoria
+    if destino not in cats or not cats[destino].get("impuesto"):
+        return None
+    base = categoria if categoria in cats else destino
+    actividad = actividad if actividad in ("servicios", "bienes") else "servicios"
+    ficha = _FICHA_DEMO.get(cuit)
+    nacionales, adherentes = _PAGA_DEMO.get(cuit, (True, 0))
+    paga = {"impuesto": nacionales, "sipa": nacionales, "obra_social": nacionales,
+            "iibb": bool(ficha and ficha[1] == "AC"), "municipal": bool(ficha and ficha[2] == "AC")}
+
+    def valor(letra: str, campo: str, cual: str) -> Optional[float]:
+        dato = cats[letra].get(campo)
+        if campo == "impuesto" and dato:
+            dato = dato.get(actividad)
+        return None if not dato else dato.get(cual)
+
+    filas = []
+    for clave, nombre, campo in _COMPONENTES_DEMO:
+        fila = {"clave": clave, "nombre": nombre, "paga": paga[clave], "supuesto": False, "hoy": None, "proyectado": None}
+        if fila["paga"]:
+            veces = 1 + adherentes if clave == "obra_social" else 1
+            hoy, pr = valor(base, campo, "actual"), valor(destino, campo, "proyectado")
+            fila["hoy"] = None if hoy is None else round(hoy * veces, 2)
+            fila["proyectado"] = None if pr is None else round(pr * veces, 2)
+            if clave == "obra_social" and adherentes:
+                fila["nombre"] = f"{nombre} (titular + {adherentes} adherente{'s' if adherentes != 1 else ''})"
+        filas.append(fila)
+    sumables = [f for f in filas if f["paga"] and f["proyectado"] is not None]
+    total_hoy = round(sum(f["hoy"] or 0 for f in sumables), 2)
+    total_proy = round(sum(f["proyectado"] for f in sumables), 2)
+    dif = round(total_proy - total_hoy, 2)
+    return {"categoria": destino, "categoria_actual": base, "actividad": actividad, "fuente": "ccma",
+            "periodo_ccma": "2026-11", "adherentes": adherentes, "componentes": filas,
+            "total": {"hoy": total_hoy, "proyectado": total_proy, "diferencia": dif,
+                      "variacion_pct": round(dif / total_hoy * 100, 2) if total_hoy else None},
+            "avisos": []}
+
+
 @app.get("/api/demo/resumen/clientes/{cuit}")
 def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
     mono, ccma, proy = _resumen_base()
@@ -289,6 +339,7 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
             "tope_anual": fila["tope"], "tope_anual_proyectado": tope_proy,
             "ipc": {"variacion_pct": proy["variacion_pct"], "estimativo": proy["estimativo"], "actualizacion": proy["actualizacion"]},
             "impuesto_integrado_proyectado": _impuesto_demo(proy, fila["categoria_proyectada"] or cat, fila["actividad"], cat),
+            "cuota_proyectada": _cuota_demo(proy, cuit, cat, fila["categoria_proyectada"], fila["actividad"]),
             "categorias": categorias,
         },
     }
