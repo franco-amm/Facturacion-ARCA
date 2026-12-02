@@ -464,6 +464,11 @@
       const pagos = cuo.componentes.filter((x) => x.paga);
       const noPaga = cuo.componentes.filter((x) => !x.paga).map((x) => x.nombre);
       const t = cuo.total;
+      // Si cambia de categoría se compara con la actual ya proyectada (el IPC lo paga igual); si la mantiene, con hoy.
+      const cambia = cuo.categoria !== cuo.categoria_actual;
+      const refFila = (x) => (cambia ? x.proyectado_actual : x.hoy);
+      const refTotal = cambia ? t.proyectado_actual : t.hoy;
+      const refTitulo = cambia ? `Cat. ${esc(cuo.categoria_actual)} proyectada` : `Hoy (cat. ${esc(cuo.categoria_actual)})`;
       // Tooltip propio (el «title» nativo no aparece en Safari ni en pantallas táctiles).
       const fila = (n, h, p, cls = "") => `<span class="${cls}">${n}</span><span class="${cls}">${h}</span><span class="${cls}">${p}</span>`;
       const notas = [
@@ -473,12 +478,14 @@
         ...cuo.avisos.map((a) => `<span class="rs-cuota-tip-aviso">⚠ ${esc(a)}</span>`),
       ].filter(Boolean).map((n) => `<span class="rs-cuota-tip-nota">${n}</span>`).join("");
       const tip = `<span class="rs-cuota-tip" role="tooltip"><strong>Cuota mensual · cat. ${esc(cuo.categoria)} (${cuo.actividad === "bienes" ? "venta de bienes" : "servicios"})</strong>
-        <span class="rs-cuota-tip-grid">${fila("", `Hoy (cat. ${esc(cuo.categoria_actual)})`, "Proyectado", "rs-cuota-tip-cab")}
-        ${pagos.map((x) => fila(esc(x.nombre) + (x.supuesto ? " *" : ""), x.hoy != null ? money(x.hoy) : "—", x.proyectado != null ? money(x.proyectado) : "sin tabla")).join("")}
-        ${fila("Total", money(t.hoy), money(t.proyectado), "rs-cuota-tip-total")}</span>${notas}</span>`;
-      const dif = t.hoy ? t.diferencia : null;
+        <span class="rs-cuota-tip-grid">${fila("", refTitulo, cambia ? `Cat. ${esc(cuo.categoria)} proyectada` : "Proyectado", "rs-cuota-tip-cab")}
+        ${pagos.map((x) => fila(esc(x.nombre) + (x.supuesto ? " *" : ""), refFila(x) != null ? money(refFila(x)) : "—", x.proyectado != null ? money(x.proyectado) : "sin tabla")).join("")}
+        ${fila("Total", money(refTotal), money(t.proyectado), "rs-cuota-tip-total")}</span>${notas}</span>`;
+      const dif = refTotal ? Math.round((t.proyectado - refTotal) * 100) / 100 : null;
+      const pct = dif == null ? null : (dif / refTotal) * 100;
+      const contra = cambia ? `vs. ${esc(cuo.categoria_actual)} proyectada` : "vs. hoy";
       const aumento = dif == null ? ""
-        : `<span class="rs-imp-dif ${dif > 0 ? "sube" : ""}">${dif >= 0 ? "+" : "−"} ${money(Math.abs(dif))} (${dif >= 0 ? "+" : "−"}${NUM(Math.abs(t.variacion_pct), 1)}%) vs. hoy</span>`;
+        : `<span class="rs-imp-dif ${dif > 0 ? "sube" : ""}">${dif >= 0 ? "+" : "−"} ${money(Math.abs(dif))} (${dif >= 0 ? "+" : "−"}${NUM(Math.abs(pct), 1)}%) ${contra}</span>`;
       return `<div class="rs-cuota" tabindex="0"><dt>Total Impuesto · proyectado <span class="rs-cuota-info">ⓘ</span>${cuo.avisos.length ? ' <span class="rs-cuota-aviso">⚠</span>' : ""} <span class="mt-sub">(cat. ${esc(cuo.categoria)} · mensual)</span></dt><dd>${money(t.proyectado)}${aumento}</dd>${tip}</div>`;
     })();
     const lineaImp = `<div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>`;   // sin desglose (sin escala proyectada)
@@ -512,9 +519,13 @@
       // En el PDF no hay globo: el desglose de la cuota va escrito debajo del mensaje.
       const cp = r.cuota_proyectada;
       const desglose = !cp ? "" : `<div class="rs-bal-desglose rs-solo-impresion"><strong>Cuota mensual · cat. ${esc(cp.categoria)} (${cp.actividad === "bienes" ? "venta de bienes" : "servicios"})</strong>
-        <div class="rs-bal-grid"><span></span><span>Hoy (cat. ${esc(cp.categoria_actual)})</span><span>Proyectado</span>
-        ${cp.componentes.filter((x) => x.paga).map((x) => `<span>${esc(x.nombre)}${x.supuesto ? " *" : ""}</span><span>${x.hoy != null ? money(x.hoy) : "—"}</span><span>${x.proyectado != null ? money(x.proyectado) : "sin tabla"}</span>`).join("")}
-        <b>Total</b><b>${money(cp.total.hoy)}</b><b>${money(cp.total.proyectado)}</b></div>
+        <div class="rs-bal-grid">${(() => {
+          const cambia = cp.categoria !== cp.categoria_actual;
+          const ref = (x) => (cambia ? x.proyectado_actual : x.hoy);
+          return `<span></span><span>${cambia ? `Cat. ${esc(cp.categoria_actual)} proyectada` : `Hoy (cat. ${esc(cp.categoria_actual)})`}</span><span>${cambia ? `Cat. ${esc(cp.categoria)} proyectada` : "Proyectado"}</span>
+        ${cp.componentes.filter((x) => x.paga).map((x) => `<span>${esc(x.nombre)}${x.supuesto ? " *" : ""}</span><span>${ref(x) != null ? money(ref(x)) : "—"}</span><span>${x.proyectado != null ? money(x.proyectado) : "sin tabla"}</span>`).join("")}
+        <b>Total</b><b>${money(cambia ? cp.total.proyectado_actual : cp.total.hoy)}</b><b>${money(cp.total.proyectado)}</b>`;
+        })()}</div>
         ${cp.componentes.some((x) => x.paga && x.supuesto) ? '<span class="rs-bal-nota">* supuesto: sin dato de CCMA</span>' : ""}</div>`;
       return `<div class="rs-balanza">${izq}${der}</div><p class="rs-bal-frase">${frase}</p>${desglose}`;
     })();

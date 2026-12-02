@@ -281,22 +281,26 @@ def _cuota_demo(proy: dict[str, Any], cuit: str, categoria: Optional[str], proye
 
     filas = []
     for clave, nombre, campo in _COMPONENTES_DEMO:
-        fila = {"clave": clave, "nombre": nombre, "paga": paga[clave], "supuesto": False, "hoy": None, "proyectado": None}
+        fila = {"clave": clave, "nombre": nombre, "paga": paga[clave], "supuesto": False, "hoy": None, "proyectado": None,
+                "proyectado_actual": None}
         if fila["paga"]:
             veces = 1 + adherentes if clave == "obra_social" else 1
             hoy, pr = valor(base, campo, "actual"), valor(destino, campo, "proyectado")
             fila["hoy"] = None if hoy is None else round(hoy * veces, 2)
             fila["proyectado"] = None if pr is None else round(pr * veces, 2)
+            pa = valor(base, campo, "proyectado")
+            fila["proyectado_actual"] = None if pa is None else round(pa * veces, 2)
             if clave == "obra_social" and adherentes:
                 fila["nombre"] = f"{nombre} (titular + {adherentes} adherente{'s' if adherentes != 1 else ''})"
         filas.append(fila)
     sumables = [f for f in filas if f["paga"] and f["proyectado"] is not None]
     total_hoy = round(sum(f["hoy"] or 0 for f in sumables), 2)
     total_proy = round(sum(f["proyectado"] for f in sumables), 2)
+    total_proy_actual = round(sum(f["proyectado_actual"] or 0 for f in sumables), 2)
     dif = round(total_proy - total_hoy, 2)
     return {"categoria": destino, "categoria_actual": base, "actividad": actividad, "fuente": "ccma",
             "periodo_ccma": "2026-11", "adherentes": adherentes, "componentes": filas,
-            "total": {"hoy": total_hoy, "proyectado": total_proy, "diferencia": dif,
+            "total": {"hoy": total_hoy, "proyectado": total_proy, "proyectado_actual": total_proy_actual, "diferencia": dif,
                       "variacion_pct": round(dif / total_hoy * 100, 2) if total_hoy else None},
             "avisos": []}
 
@@ -312,8 +316,7 @@ def _mensaje_demo(proy: dict[str, Any], cuit: str, categoria: Optional[str], pro
         tipo, tope_ref, cuota_ref = "mantiene", cats[categoria]["actual"], cuota_proy["total"]["hoy"]
     else:
         tipo = "sube" if _ORDEN.index(destino) > _ORDEN.index(categoria) else "baja"
-        ref = _cuota_demo(proy, cuit, categoria, categoria, actividad)
-        tope_ref, cuota_ref = cats[categoria]["proyectado"], ref["total"]["proyectado"]
+        tope_ref, cuota_ref = cats[categoria]["proyectado"], cuota_proy["total"]["proyectado_actual"]
     tope = cats[destino]["proyectado"]
     fact, costo = round(tope - tope_ref, 2), round(cuota_proy["total"]["proyectado"] - cuota_ref, 2)
     return {"tipo": tipo, "categoria": destino, "categoria_actual": categoria,
