@@ -190,7 +190,8 @@
   /* Sin animaciones de entrada: dejan transformaciones que confunden el corte de páginas (sobre todo en Safari). */
   body.rs-imprimir, body.rs-imprimir * { animation: none !important; transition: none !important; }
   body.rs-imprimir :is(.app-shell, .demo-shell) { display: block; min-height: 0; }
-  body.rs-imprimir #resumen { display: block; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 !important; }
+  /* 2 mm libres a la derecha: Safari estira los recuadros hasta el borde del área imprimible y le recortaba el borde derecho. */
+  body.rs-imprimir #resumen { display: block; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 2mm 0 0 !important; }
   /* Ajuste al ancho de A4: el detalle se arma a ~950 px y se reduce al 72 %, así los paneles quedan
      lado a lado como en pantalla y nada se sale por la derecha. */
   /* Ancho fijo: 950 px × 0,72 ≈ 684 px, por debajo de los ~703 px útiles de A4 (Safari, con width:auto, se pasaba del borde). */
