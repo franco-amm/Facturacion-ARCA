@@ -172,3 +172,39 @@
 .amount-cell .rs-orden { justify-content: flex-end; }
 .rs-imp-dif { display: block; margin-top: 2px; white-space: nowrap; color: var(--muted); font-size: 12px; font-weight: 400; }
 .rs-imp-dif.sube { color: #8a5a00; }
+
+/* ---- Exportar el detalle a PDF (impresión del navegador) ---- */
+.rs-volver { gap: 8px; }
+.rs-caja + .rs-lista { margin-top: 10px; }
+.rs-solo-impresion { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  /* Fondo blanco también en html: si no, el gris de la app rellena lo que sobra de la última hoja. */
+  html:has(body.rs-imprimir) { min-width: 0; background: #fff; }
+  body.rs-imprimir { min-width: 0; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.rs-imprimir > :not(.app-shell, .demo-shell),
+  body.rs-imprimir :is(.app-shell, .demo-shell) > :not(#resumen),
+  body.rs-imprimir #resumen > :not(#rsDetalle),
+  body.rs-imprimir .rs-volver,
+  body.rs-imprimir .rs-alerta .button { display: none !important; }
+  /* Sin animaciones de entrada: dejan transformaciones que confunden el corte de páginas (sobre todo en Safari). */
+  body.rs-imprimir, body.rs-imprimir * { animation: none !important; transition: none !important; }
+  body.rs-imprimir :is(.app-shell, .demo-shell) { display: block; min-height: 0; }
+  body.rs-imprimir #resumen { display: block; width: 100% !important; max-width: none; margin: 0 !important; padding: 0 !important; }
+  /* Ajuste al ancho de A4: el detalle se arma a ~950 px y se reduce al 72 %, así los paneles quedan
+     lado a lado como en pantalla y nada se sale por la derecha. */
+  body.rs-imprimir #rsDetalle { zoom: .72; width: auto; margin: 0; padding: 1px; border: 0; box-shadow: none; }
+  body.rs-imprimir .rs-solo-impresion { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+  body.rs-imprimir .rs-cab, body.rs-imprimir .rs-tarjeta, body.rs-imprimir .rs-panel, body.rs-imprimir .rs-mini tr { break-inside: avoid; page-break-inside: avoid; }
+  /* Cada sección va entera: si no entra en lo que queda de la página, pasa completa a la siguiente. */
+  body.rs-imprimir .rs-seccion { break-inside: avoid; page-break-inside: avoid; }
+  body.rs-imprimir .rs-seccion-cab { break-after: avoid; page-break-after: avoid; }
+  /* Dos hojas fijas: 1) cliente, tarjetas, ventas y compras; 2) recategorización y deuda. */
+  body.rs-imprimir .rs-seccion-proy { break-before: page; page-break-before: always; }
+  body.rs-imprimir .rs-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.rs-imprimir .rs-fila { flex-wrap: nowrap; }
+  body.rs-imprimir .rs-fila > .rs-panel:not(.rs-panel-grande) { flex: 0 0 370px; }
+  body.rs-imprimir .rs-kv { flex-wrap: nowrap; } body.rs-imprimir .rs-kv strong { white-space: nowrap; }
+  body.rs-imprimir .rs-mini { table-layout: fixed; width: 100%; min-width: 0; }
+  body.rs-imprimir .rs-mini th, body.rs-imprimir .rs-mini td { padding: 5px 8px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+}

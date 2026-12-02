@@ -7,7 +7,7 @@
   const pesos = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
   const money = (n) => (n == null ? "—" : pesos.format(n));
   const clase = (n) => (n < 0 ? "ccma-saldo-neg" : n > 0 ? "ccma-saldo-pos" : "");
-  const ESTADOS = { deudor: ["Deudor", "bad"], saldado: ["Saldado", "muted"], acreedor: ["Acreedor", "ok"] };
+  const ESTADOS = { deudor: ["Deudor", "bad"], a_vencer: ["A vencer", "warn"], saldado: ["Saldado", "muted"], acreedor: ["Acreedor", "ok"] };
   let data = null;
   let seleccion = null;
   let loaded = false;

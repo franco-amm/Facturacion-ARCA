@@ -37,6 +37,7 @@
   let filtro = null;   // ninguno al entrar: el listado aparece al elegir un filtro o al buscar
   let busqueda = "";
   let detalle = null;   // CUIT abierto en la vista de detalle
+  let datosDetalle = null;   // respuesta del detalle abierto (para el PDF)
 
   async function cargar() {
     const respuesta = await fetch("/api/demo/resumen/clientes");
@@ -197,7 +198,26 @@
   });
   $("rsDetalle").addEventListener("click", (event) => {
     if (event.target.closest("[data-volver]")) cerrarDetalle();
+    if (event.target.closest("[data-exportar]")) exportarPdf();
   });
+
+  // Exporta el detalle con el diálogo de impresión del navegador («Guardar como PDF»).
+  // El título de la página pasa a ser el nombre sugerido del archivo.
+  function exportarPdf() {
+    const c = (datosDetalle && datosDetalle.cliente) || {};
+    const hoy = new Date().toISOString().slice(0, 10);
+    const tituloPrevio = document.title;
+    document.title = `Resumen ${c.nombre || ""} ${c.cuit || ""} ${hoy}`.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim();
+    document.body.classList.add("rs-imprimir");
+    globo.hidden = true;
+    const fin = () => {
+      document.body.classList.remove("rs-imprimir");
+      document.title = tituloPrevio;
+      window.removeEventListener("afterprint", fin);
+    };
+    window.addEventListener("afterprint", fin);
+    window.print();
+  }
 
   // ---- Vista de detalle -------------------------------------------------
   const mesCorto = (ym) => ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"][Number(ym.slice(5, 7)) - 1];
@@ -214,7 +234,7 @@
       const respuesta = await fetch(`/api/demo/resumen/clientes/${encodeURIComponent(cuit)}`);
       if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
       const datos = await respuesta.json();
-      if (detalle === cuit) panel.innerHTML = renderDetalle(datos);
+      if (detalle === cuit) { datosDetalle = datos; panel.innerHTML = renderDetalle(datos); }
     } catch (error) {
       panel.innerHTML = `<button class="button button-quiet" type="button" data-volver>← Volver</button><div class="table-state"><strong>No se pudo cargar el detalle</strong><p>${esc(error.message)}</p></div>`;
     }
@@ -222,6 +242,7 @@
 
   function cerrarDetalle() {
     detalle = null;
+    datosDetalle = null;
     $("rsDetalle").hidden = true;
     $("rsLista").hidden = false;
     cargar().catch(() => {});
@@ -277,7 +298,7 @@
         ${n <= 12 ? `<em class="rs-valor" style="top:${pos(m.facturacion, sc)}%">${fmtM(m.facturacion, 2)}</em>` : ""}</div>`;
     }).join("");
     const limite = lim != null ? `<div class="rs-limite2" style="top:${pos(lim, sc)}%"></div>
-      <div class="rs-limite-tag" style="top:${pos(lim, sc)}%">Límite prom. mensual <span>${money(lim)}</span></div>` : "";
+      <div class="rs-limite-tag" style="top:${pos(lim, sc)}%">Tu límite prom. mensual <span>${money(lim)}</span></div>` : "";
     return `<div class="rs-chart">${ejeY(sc, 240)}<div class="rs-plotwrap"><div class="rs-plot" style="height:240px">${rejilla(sc)}
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Ventas mensuales"><path d="${area}" class="rs-area"/><path d="${linea}" class="rs-linea2"/></svg>
       ${limite}${columnas}</div>${xMeses(meses)}</div></div>`;
@@ -328,7 +349,7 @@
     const prom = r.promedio_mensual != null ? `<div class="rs-prom" style="bottom:${alt}%"></div>` : "";
     return `<div class="rs-chart">${ejeY(sc, 260)}<div class="rs-plotwrap"><div class="rs-plot rs-plot-cats" style="height:260px">${rejilla(sc)}<div class="rs-cats" style="--n:${n}">${barras}</div>${prom}</div>
       <div class="rs-xaxis rs-xaxis-cats">${nombres}</div></div></div>
-      <div class="rs-leyenda"><i style="background:#1F8A70"></i>Categoría actual <i style="background:#3341B8"></i>Categoría proyectada <i style="background:#C9D2DE"></i>Otras ${r.promedio_mensual != null ? `<i class="rs-l-prom"></i>Tu promedio mensual ${money(r.promedio_mensual)}` : ""}</div>`;
+      <div class="rs-leyenda"><i style="background:#1F8A70"></i>Categoría actual <i style="background:#3341B8"></i>Categoría proyectada <i style="background:#C9D2DE"></i>Otras ${r.promedio_mensual != null ? `<i class="rs-l-prom"></i>Tu promedio mensual de ventas ${money(r.promedio_mensual)}` : ""}</div>`;
   }
 
   // Tooltip inmediato (sin el retraso del title nativo)
@@ -398,15 +419,17 @@
     const sobreLimite = diferencia != null && diferencia > 0;
     const textoLimite = diferencia == null ? "" : sobreLimite ? `Tu promedio supera el límite en ${NUM(porcDif, 1)}%` : "Tu promedio está dentro del límite";
     const imp = r.impuesto_integrado_proyectado;
+    const catProy = r.categoria_proyectada || r.categoria;   // límite y tope proyectados son de esta categoría
     // Aumento contra lo que paga hoy (impuesto vigente de su categoría actual), en pesos y en %.
     const difImp = imp && imp.hoy ? imp.proyectado - imp.hoy : null;
     const aumentoImp = difImp == null ? ""
       : `<span class="rs-imp-dif ${difImp > 0 ? "sube" : ""}" title="Hoy paga ${money(imp.hoy)} por mes (categoría ${esc(r.categoria || "")} vigente)">${difImp >= 0 ? "+" : "−"} ${money(Math.abs(difImp))} (${difImp >= 0 ? "+" : "−"}${NUM(Math.abs(difImp / imp.hoy) * 100, 1)}%) vs. hoy</span>`;
     const ipc = r.ipc ? `IPC ${r.ipc.variacion_pct.toLocaleString("es-AR")}%${r.ipc.estimativo ? " est." : ""}` : "";
     const saldos = deuda.saldos.length
-      ? `<table class="rs-mini"><thead><tr><th>Período</th><th class="amount-cell">ARCA</th><th class="amount-cell">Ingresos Brutos</th><th class="amount-cell">Municipalidad</th><th class="amount-cell rs-total">Saldo acumulado</th><th>Estado</th></tr></thead><tbody>${deuda.saldos.map((s) => `<tr><td>${esc(String(s.periodo).slice(5, 7))}/${esc(String(s.periodo).slice(0, 4))}</td>${["saldo_arca", "saldo_iibb", "saldo_municipal"].map((k) => `<td class="amount-cell">${money(s[k])}</td>`).join("")}<td class="amount-cell rs-total"><strong>${money(s.saldo_acumulado)}</strong></td><td>${esc(s.estado)}</td></tr>`).join("")}</tbody></table><p class="rs-nota">Ingresos Brutos y Municipalidad según ARCA (Monotributo Unificado).</p>` : "";
+      ? `<table class="rs-mini"><thead><tr><th>Período</th><th class="amount-cell">ARCA</th><th class="amount-cell">Ingresos Brutos</th><th class="amount-cell">Municipalidad</th><th class="amount-cell rs-total">Saldo acumulado</th><th>Estado</th></tr></thead><tbody>${deuda.saldos.map((s) => `<tr><td>${esc(String(s.periodo).slice(5, 7))}/${esc(String(s.periodo).slice(0, 4))}</td>${["saldo_arca", "saldo_iibb", "saldo_municipal"].map((k) => `<td class="amount-cell">${money(s[k])}</td>`).join("")}<td class="amount-cell rs-total"><strong>${money(s.saldo_acumulado)}</strong></td><td>${esc(s.estado === "a_vencer" ? "a vencer" : s.estado)}</td></tr>`).join("")}</tbody></table><p class="rs-nota">Ingresos Brutos y Municipalidad según ARCA (Monotributo Unificado).</p>` : "";
     return `
-      <div class="rs-volver"><button class="button button-quiet" type="button" data-volver>← Volver al listado</button></div>
+      <div class="rs-volver"><button class="button button-secondary" type="button" data-exportar>Exportar PDF</button><button class="button button-quiet" type="button" data-volver>← Volver al listado</button></div>
+      <p class="rs-solo-impresion">Fiscaldesk · Resumen por CUIT · generado el ${esc(new Date().toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }))}</p>
       <header class="rs-cab">
         <div><h2 data-persona="${esc(c.cuit)}">${esc(c.nombre || fmtCuit(c.cuit))}</h2><p>${esc(fmtCuit(c.cuit))}${c.actividad ? ` · ${esc(c.actividad)}` : ""}</p></div>
         <div class="rs-cab-estado">
@@ -433,7 +456,7 @@
         <div class="rs-fila">
           <article class="rs-panel rs-panel-grande">
             <div class="rs-panel-cab"><h4>Ventas por mes vs. límite de la categoría</h4><span class="${sobreLimite ? "rs-aviso" : ""}">${esc(textoLimite)}</span></div>
-            <div class="rs-leyenda"><i class="rs-l-linea"></i>Ventas del mes <i class="rs-l-sobre"></i>Sobre el límite promedio <i class="rs-l-bajo"></i>Bajo el límite promedio <i class="rs-l-limite"></i>Límite promedio mensual</div>
+            <div class="rs-leyenda"><i class="rs-l-linea"></i>Ventas del mes <i class="rs-l-sobre"></i>Sobre el límite promedio <i class="rs-l-bajo"></i>Bajo el límite promedio <i class="rs-l-limite"></i>Tu límite promedio mensual</div>
             ${graficoVentas(d.ventas)}
           </article>
           <article class="rs-panel">
@@ -442,8 +465,8 @@
             ${d.ventas.tiene_compras ? `<div class="rs-kv"><span>Compras</span><strong>${money(totCompras)}</strong></div>
             <div class="rs-kv rs-kv-neto"><span>Neto</span><strong>${money(totVentas - totCompras)}</strong></div>` : '<p class="mt-sub">Sin compras sincronizadas.</p>'}
             <div class="rs-caja">
-              <div class="rs-kv"><span>Promedio mensual de ventas</span><strong>${money(d.ventas.promedio_mensual)}</strong></div>
-              <div class="rs-kv"><span>Límite promedio mensual</span><strong>${money(d.ventas.limite_mensual)}</strong></div>
+              <div class="rs-kv"><span>Tu promedio mensual de ventas</span><strong>${money(d.ventas.promedio_mensual)}</strong></div>
+              <div class="rs-kv"><span>Tu límite promedio mensual</span><strong>${money(d.ventas.limite_mensual)}</strong></div>
               ${diferencia != null ? `<div class="rs-kv rs-kv-borde"><span>Diferencia</span><em class="rs-pill ${diferencia > 0 ? "rs-pill-ambar" : "rs-pill-verde"}">${diferencia > 0 ? "+" : "−"} ${money(Math.abs(diferencia))} · ${NUM(Math.abs(porcDif), 1)}% ${diferencia > 0 ? "sobre" : "bajo"} el límite</em></div>` : ""}
             </div>
           </article>
@@ -453,25 +476,27 @@
         <header class="rs-seccion-cab"><h3>Ventas vs. compras</h3><span>Relación compras / ventas por mes</span></header>
         <article class="rs-panel rs-panel-ancho">${graficoCompras(d.ventas)}</article>
       </section>
-      <section class="rs-seccion">
+      <section class="rs-seccion rs-seccion-proy">
         <header class="rs-seccion-cab"><h3>Proyección de recategorización</h3><span>${ipc ? esc(ipc) + " · " : ""}límites estimados a ${esc(r.recategorizacion || "la próxima recategorización")}</span></header>
         <div class="rs-fila">
           <article class="rs-panel rs-panel-grande">
-            <div class="rs-panel-cab"><h4>Tu ingreso promedio vs. límite mensual por categoría</h4></div>
-            <p class="mt-sub">Barras: tope mensual proyectado de cada categoría. Línea: ingreso promedio mensual del período.</p>
+            <div class="rs-panel-cab"><h4>Tu promedio mensual de ventas vs. límite mensual por categoría</h4></div>
+            <p class="mt-sub">Barras: tope mensual proyectado de cada categoría. Línea: promedio mensual de ventas del período.</p>
             ${graficoCategorias(r)}
           </article>
           <article class="rs-panel">
             <h4>Categoría proyectada</h4>
             <div class="rs-proy"><strong>${esc(r.categoria_proyectada || "—")}</strong><span class="${r.sube_categoria ? "rs-aviso" : r.categoria_proyectada == null ? "rs-apagado" : ""}">${esc(mantiene)}</span></div>
+            <div class="rs-caja">
+              <div class="rs-kv"><span>Tu promedio mensual de ventas · actual</span><strong>${money(r.promedio_mensual)}</strong></div>
+              <div class="rs-kv"><span>Tu límite promedio mensual · actual</span><strong>${money(r.limite_actual)}</strong></div>
+              <div class="rs-kv"><span>Tope anual · actual</span><strong>${money(r.tope_anual)}</strong></div>
+            </div>
             <dl class="rs-lista">
-              <div><dt>Ingreso promedio mensual</dt><dd>${money(r.promedio_mensual)}</dd></div>
-              <div><dt>Límite promedio · actual</dt><dd>${money(r.limite_actual)}</dd></div>
-              <div><dt>Límite promedio · proyectado</dt><dd>${money(r.limite_proyectado)}</dd></div>
-              <div><dt>Tope anual vigente</dt><dd>${money(r.tope_anual)}</dd></div>
-              <div><dt>Tope anual proyectado</dt><dd>${money(r.tope_anual_proyectado)}</dd></div>
-              <div><dt>Impuesto integrado proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>
               <div><dt>Meses del período</dt><dd>${d.ventas.meses_promedio ?? "—"}</dd></div>
+              <div><dt>Límite promedio · proyectado${catProy ? ` <span class="mt-sub">(cat. ${esc(catProy)})</span>` : ""}</dt><dd>${money(r.limite_proyectado)}</dd></div>
+              <div><dt>Tope anual · proyectado${catProy ? ` <span class="mt-sub">(cat. ${esc(catProy)})</span>` : ""}</dt><dd>${money(r.tope_anual_proyectado)}</dd></div>
+              <div><dt>Impuesto Integrado · proyectado${imp ? ` <span class="mt-sub" title="Impuesto integrado mensual de la categoría ${esc(imp.categoria)} (${esc(imp.actividad === "bienes" ? "venta de bienes" : "servicios")}), proyectado con el mismo IPC que los topes. Vigente: ${money(imp.actual)}">(cat. ${esc(imp.categoria)} · mensual)</span>` : ""}</dt><dd>${imp ? money(imp.proyectado) : "—"}${aumentoImp}</dd></div>
             </dl>
           </article>
         </div>

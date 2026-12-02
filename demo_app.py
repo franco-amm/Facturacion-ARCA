@@ -238,6 +238,8 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
     promedio = c.get("ingreso_promedio_mensual")
     limite = fila["tope"] / 12 if fila["tope"] else None
     cat = fila["categoria"]
+    # Límite y tope proyectados de la categoría que correspondería en la recategorización (o la actual).
+    tope_proy = proy["categorias"].get(fila["categoria_proyectada"] or cat, {}).get("proyectado")
     maxima = "K"
     categorias = [{
         "categoria": letra, "tope_anual": proy["categorias"][letra]["actual"], "limite_mensual": proy["categorias"][letra]["actual"] / 12,
@@ -257,8 +259,8 @@ def demo_resumen_detalle(cuit: str) -> dict[str, Any]:
         "recategorizacion": {
             "categoria": cat, "categoria_proyectada": fila["categoria_proyectada"], "sube_categoria": fila["sube_categoria"],
             "recategorizacion": mono["periodo"].get("recategorizacion"), "promedio_mensual": promedio, "limite_actual": limite,
-            "limite_proyectado": c.get("limite_mensual_proyectado"),
-            "tope_anual": fila["tope"], "tope_anual_proyectado": proy["categorias"].get(cat, {}).get("proyectado"),
+            "limite_proyectado": (tope_proy / 12) if tope_proy else None,
+            "tope_anual": fila["tope"], "tope_anual_proyectado": tope_proy,
             "ipc": {"variacion_pct": proy["variacion_pct"], "estimativo": proy["estimativo"], "actualizacion": proy["actualizacion"]},
             "impuesto_integrado_proyectado": _impuesto_demo(proy, fila["categoria_proyectada"] or cat, fila["actividad"], cat),
             "categorias": categorias,
