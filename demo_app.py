@@ -244,7 +244,8 @@ def _ficha_demo(c: dict[str, Any]) -> Optional[dict[str, Any]]:
     componente = lambda estado, alta: {"estado": estado, "estado_texto": {"AC": "activo", "EX": "exento"}[estado],
                                         "periodo": alta} if estado else None  # noqa: E731
     return {"padron_consultado_el": "2026-12-01T09:00:00+00:00", "padron": {
-        "tipo_persona": "FISICA", "localidad": localidad, "provincia": "CORDOBA", "regimen": "monotributista",
+        "tipo_persona": "FISICA", "localidad": localidad, "municipio": localidad, "barrio": "", "provincia": "CORDOBA",
+        "regimen": "monotributista",
         "categoria": c.get("categoria_padron"), "categoria_desde": desde, "categoria_texto": c.get("categoria_texto", ""),
         "iibb_cordoba": componente(iibb, "201905"), "municipal_cordoba": componente(municipal, "202103"),
     }}

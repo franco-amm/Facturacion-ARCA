@@ -426,9 +426,9 @@
   function fichaCabecera(f) {
     if (!f || !f.padron) return '<p class="rs-ficha-vacia">Sin ficha del padrón todavía: se completa con la próxima consulta («Actualizar padrón» en Monotributo).</p>';
     const p = f.padron;
-    const lugar = [titulo(p.localidad), titulo(p.provincia)].filter(Boolean).join(", ");
+    const lugar = [titulo(p.municipio || p.localidad), titulo(p.provincia)].filter(Boolean).join(", ");
     const chips = [
-      lugar ? `<span class="rs-fchip" title="Domicilio fiscal">${ICONO.lugar}${esc(lugar)}</span>` : "",
+      lugar ? `<span class="rs-fchip" title="${esc(`Domicilio fiscal${p.barrio ? ` · barrio ${titulo(p.barrio)}` : ""}`)}">${ICONO.lugar}${esc(lugar)}</span>` : "",
       p.regimen ? `<span class="rs-fchip">${esc(REGIMEN[p.regimen] || p.regimen)}</span>` : "",
       p.categoria && p.categoria_desde ? `<span class="rs-fchip">Categoría ${esc(p.categoria)} desde ${esc(mesAnio(p.categoria_desde))}</span>` : "",
       chipComponente("IIBB Córdoba", p.iibb_cordoba),
